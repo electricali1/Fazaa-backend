@@ -15,7 +15,7 @@ router.post("/sign-up", async (req, res) => {
 
     const user = await User.create({
       username,
-      hashedPassword: await bcrypt.hash(password, 12),
+      password: await bcrypt.hash(password, 12),
     });
 
     const { _id, createdAt, updatedAt } = user;
@@ -59,7 +59,7 @@ router.post("/sign-in", async (req, res) => {
 
     const isPasswordCorrect = await bcrypt.compare(
       password,
-      user.hashedPassword,
+      user.password,
     );
     if (!isPasswordCorrect) {
       return res.status(401).json({ message: "Invalid credentials." });
