@@ -23,6 +23,11 @@ app.use(morgan('dev'))
 
 
 // Routes
+// test route: shows the API is running
+app.get('/', (req, res) => {
+    res.json({ message: "Fazaa API is running" })
+})
+
 app.use('/auth',authRoutes)
 
 
