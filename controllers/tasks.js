@@ -21,14 +21,40 @@ async function findMyTask(taskId, userId) {
   return { task };
 }
 
-// GET /tasks (public): open and full tasks, newest first
+// the sort options the frontend can send in ?sort=
+const SORT_OPTIONS = {
+  newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
+  price_high: { price: -1 },
+  price_low: { price: 1 },
+};
+
+// GET /tasks (public): open and full tasks
+// query params: search, category, paymentType, area, sort
+// example: /tasks?search=circuit&category=<id>&sort=price_high
 async function index(req, res) {
   try {
-    const tasks = await Task.find({
-      isDeleted: false,
-      status: { $in: ["open", "full"] },
-    })
-      .sort({ createdAt: -1 })
+    const { search, category, paymentType, area, sort } = req.query;
+
+    // always: not deleted and still open or full
+    const filter = { isDeleted: false, status: { $in: ["open", "full"] } };
+
+    // only add a filter when the user actually sent it
+    if (search) filter.$text = { $search: search }; // uses the text index on the Task model
+    if (category) {
+      if (!mongoose.isValidObjectId(category)) {
+        return res.status(400).json({ err: "Invalid category" });
+      }
+      filter.category = category;
+    }
+    if (paymentType) filter.paymentType = paymentType;
+    if (area) filter.area = area;
+
+    // unknown or missing sort -> newest first
+    const sortBy = SORT_OPTIONS[sort] || SORT_OPTIONS.newest;
+
+    const tasks = await Task.find(filter)
+      .sort(sortBy)
       .populate("owner", OWNER_FIELDS)
       .populate("category", "name");
     res.status(200).json(tasks);
