@@ -23,6 +23,10 @@ async function signUp(req, res) {
       return res.status(400).json({ err: "Username, email and password are required" });
     }
 
+    if (password.length < 6) {
+      return res.status(400).json({ err: "Password must be at least 6 characters" });
+    }
+
     // the model saves username and email in lowercase, so search the same way
     const existingUser = await User.findOne({
       $or: [
