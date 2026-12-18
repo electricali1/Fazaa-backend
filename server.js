@@ -8,6 +8,8 @@ const cors = require('cors')
 
 // Routes Import
 const authRoutes = require('./routes/auth.routes')
+const categoryRoutes = require('./routes/categories.routes')
+const taskRoutes = require('./routes/tasks.routes')
 
 
 
@@ -29,6 +31,8 @@ app.get('/', (req, res) => {
 })
 
 app.use('/auth',authRoutes)
+app.use('/categories', categoryRoutes)
+app.use('/tasks', taskRoutes)
 
 
 // connect to database and listen on Port 3000
