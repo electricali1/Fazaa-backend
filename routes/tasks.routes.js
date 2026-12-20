@@ -21,5 +21,6 @@ router.delete("/:taskId", verifyToken, tasksController.deleteTask);
 router.patch("/:taskId/done", verifyToken, tasksController.markDone);
 
 router.post("/:taskId/applications", verifyToken, applicationsController.create);
+router.get("/:taskId/applications", verifyToken, applicationsController.forTask);
 
 module.exports = router;

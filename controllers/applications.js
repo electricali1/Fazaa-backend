@@ -38,4 +38,43 @@ async function create(req, res) {
   }
 }
 
-module.exports = { create };
+async function forTask(req, res) {
+  try {
+    const { taskId } = req.params;
+    if (!mongoose.isValidObjectId(taskId)) {
+      return res.status(404).json({ err: "Task not found" });
+    }
+
+    const task = await Task.findById(taskId);
+    if (!task || task.isDeleted) {
+      return res.status(404).json({ err: "Task not found" });
+    }
+    if (task.owner.toString() !== req.user._id) {
+      return res.status(403).json({ err: "Not allowed" });
+    }
+
+    const applications = await Application.find({ task: task._id })
+      .sort({ createdAt: -1 })
+      .populate("helper", "username ratingAvg ratingCount skills area whatsappNumber");
+    res.status(200).json(applications);
+  } catch (error) {
+    res.status(500).json({ err: error.message });
+  }
+}
+
+async function mine(req, res) {
+  try {
+    const applications = await Application.find({ helper: req.user._id })
+      .sort({ createdAt: -1 })
+      .populate({
+        path: "task",
+        select: "title price paymentType status isDeleted owner",
+        populate: { path: "owner", select: "username whatsappNumber" },
+      });
+    res.status(200).json(applications);
+  } catch (error) {
+    res.status(500).json({ err: error.message });
+  }
+}
+
+module.exports = { create, forTask, mine };
