@@ -1,6 +1,7 @@
 const router = require("express").Router();
 const tasksController = require("../controllers/tasks");
 const applicationsController = require("../controllers/applications");
+const reviewsController = require("../controllers/reviews");
 const verifyToken = require("../middleware/verifyToken");
 
 // mounted at /tasks in server.js
@@ -22,5 +23,7 @@ router.patch("/:taskId/done", verifyToken, tasksController.markDone);
 
 router.post("/:taskId/applications", verifyToken, applicationsController.create);
 router.get("/:taskId/applications", verifyToken, applicationsController.forTask);
+
+router.post("/:taskId/reviews", verifyToken, reviewsController.create);
 
 module.exports = router;
