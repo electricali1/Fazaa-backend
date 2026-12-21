@@ -77,4 +77,61 @@ async function mine(req, res) {
   }
 }
 
-module.exports = { create, forTask, mine };
+async function findMyPendingApplication(applicationId, userId) {
+  if (!mongoose.isValidObjectId(applicationId)) {
+    return { status: 404, err: "Application not found" };
+  }
+  const application = await Application.findById(applicationId);
+  if (!application) {
+    return { status: 404, err: "Application not found" };
+  }
+  if (application.helper.toString() !== userId) {
+    return { status: 403, err: "Not allowed" };
+  }
+  if (application.status !== "pending") {
+    return { status: 400, err: "You can only change a pending application" };
+  }
+  return { application };
+}
+
+async function update(req, res) {
+  try {
+    const { application, status, err } = await findMyPendingApplication(
+      req.params.applicationId,
+      req.user._id
+    );
+    if (err) return res.status(status).json({ err });
+
+    if (req.body.message !== undefined) {
+      application.message = req.body.message;
+    }
+    if (req.body.proposedPrice !== undefined) {
+      application.proposedPrice = req.body.proposedPrice;
+    }
+
+    await application.save();
+    res.status(200).json(application);
+  } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ err: error.message });
+    }
+    res.status(500).json({ err: error.message });
+  }
+}
+
+async function withdraw(req, res) {
+  try {
+    const { application, status, err } = await findMyPendingApplication(
+      req.params.applicationId,
+      req.user._id
+    );
+    if (err) return res.status(status).json({ err });
+
+    await application.deleteOne();
+    res.status(200).json({ message: "Application withdrawn" });
+  } catch (error) {
+    res.status(500).json({ err: error.message });
+  }
+}
+
+module.exports = { create, forTask, mine, update, withdraw };
