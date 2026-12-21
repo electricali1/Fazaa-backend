@@ -134,4 +134,68 @@ async function withdraw(req, res) {
   }
 }
 
-module.exports = { create, forTask, mine, update, withdraw };
+async function findPendingApplicationForOwner(applicationId, userId) {
+  if (!mongoose.isValidObjectId(applicationId)) {
+    return { status: 404, err: "Application not found" };
+  }
+  const application = await Application.findById(applicationId).populate("task");
+  if (!application || !application.task || application.task.isDeleted) {
+    return { status: 404, err: "Application not found" };
+  }
+  if (application.task.owner.toString() !== userId) {
+    return { status: 403, err: "Not allowed" };
+  }
+  if (application.status !== "pending") {
+    return { status: 400, err: "This application is not pending" };
+  }
+  return { application };
+}
+
+async function accept(req, res) {
+  try {
+    const { application, status, err } = await findPendingApplicationForOwner(
+      req.params.applicationId,
+      req.user._id
+    );
+    if (err) return res.status(status).json({ err });
+
+    const task = application.task;
+    if (task.status !== "open") {
+      return res.status(400).json({ err: "Task is full" });
+    }
+
+    application.status = "accepted";
+    await application.save();
+
+    const acceptedCount = await Application.countDocuments({
+      task: task._id,
+      status: "accepted",
+    });
+    if (acceptedCount >= task.workersNeeded) {
+      task.status = "full";
+      await task.save();
+    }
+
+    res.status(200).json(application);
+  } catch (error) {
+    res.status(500).json({ err: error.message });
+  }
+}
+
+async function reject(req, res) {
+  try {
+    const { application, status, err } = await findPendingApplicationForOwner(
+      req.params.applicationId,
+      req.user._id
+    );
+    if (err) return res.status(status).json({ err });
+
+    application.status = "rejected";
+    await application.save();
+    res.status(200).json(application);
+  } catch (error) {
+    res.status(500).json({ err: error.message });
+  }
+}
+
+module.exports = { create, forTask, mine, update, withdraw, accept, reject };
