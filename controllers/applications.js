@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const Task = require("../models/Task");
+const createNotification = require("../utils/notify");
 
 async function create(req, res) {
   try {
@@ -26,6 +27,14 @@ async function create(req, res) {
       message: req.body.message,
       proposedPrice: req.body.proposedPrice,
     });
+
+    await createNotification({
+      user: task.owner,
+      task: task._id,
+      type: "new_application",
+      message: `${req.user.username} applied to "${task.title}"`,
+    });
+
     res.status(201).json(application);
   } catch (error) {
     if (error.code === 11000) {
@@ -176,6 +185,13 @@ async function accept(req, res) {
       await task.save();
     }
 
+    await createNotification({
+      user: application.helper,
+      task: task._id,
+      type: "application_accepted",
+      message: `You were accepted for "${task.title}"`,
+    });
+
     res.status(200).json(application);
   } catch (error) {
     res.status(500).json({ err: error.message });
@@ -192,6 +208,14 @@ async function reject(req, res) {
 
     application.status = "rejected";
     await application.save();
+
+    await createNotification({
+      user: application.helper,
+      task: application.task._id,
+      type: "application_rejected",
+      message: `Your application for "${application.task.title}" was rejected`,
+    });
+
     res.status(200).json(application);
   } catch (error) {
     res.status(500).json({ err: error.message });

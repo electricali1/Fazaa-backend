@@ -3,6 +3,7 @@ const Review = require("../models/Review");
 const Task = require("../models/Task");
 const Application = require("../models/Application");
 const User = require("../models/User");
+const createNotification = require("../utils/notify");
 
 async function isAcceptedHelper(taskId, userId) {
   const application = await Application.exists({
@@ -62,6 +63,13 @@ async function create(req, res) {
       { _id: reviewee },
       { ratingAvg: Math.round(newAvg * 10) / 10, ratingCount: newCount }
     );
+
+    await createNotification({
+      user: reviewee,
+      task: task._id,
+      type: "new_review",
+      message: `${req.user.username} gave you ${review.rating} stars`,
+    });
 
     res.status(201).json(review);
   } catch (error) {
