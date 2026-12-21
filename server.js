@@ -11,6 +11,7 @@ const authRoutes = require('./routes/auth.routes')
 const categoryRoutes = require('./routes/categories.routes')
 const taskRoutes = require('./routes/tasks.routes')
 const applicationRoutes = require('./routes/applications.routes')
+const userRoutes = require('./routes/users.routes')
 
 
 
@@ -35,6 +36,7 @@ app.use('/auth',authRoutes)
 app.use('/categories', categoryRoutes)
 app.use('/tasks', taskRoutes)
 app.use('/applications', applicationRoutes)
+app.use('/users', userRoutes)
 
 
 // connect to database and listen on Port 3000
