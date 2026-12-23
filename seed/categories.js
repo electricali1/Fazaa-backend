@@ -1,4 +1,3 @@
-// Inserts the main categories into the database (run with: npm run seed)
 require("dotenv").config();
 const mongoose = require("mongoose");
 const connectToDB = require("../config/db.js");
@@ -18,13 +17,11 @@ const categoryNames = [
 async function seedCategories() {
   await connectToDB();
 
-  // stop if the connection failed (connectToDB already printed the error)
   if (mongoose.connection.readyState !== 1) {
     process.exit(1);
   }
 
   for (const name of categoryNames) {
-    // only create the category if it does not exist yet
     const exists = await Category.findOne({ name });
     if (exists) {
       console.log(`Already exists: ${name}`);

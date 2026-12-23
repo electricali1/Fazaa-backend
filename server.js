@@ -1,12 +1,10 @@
-// imports
 const connectToDB = require('./config/db.js')
-const express = require("express") //importing express package
-const app = express() // creates a express application
-const dotenv = require("dotenv").config() //this allows me to use my .env values in this file
+const express = require("express")
+const app = express()
+const dotenv = require("dotenv").config()
 const morgan = require('morgan')
 const cors = require('cors')
 
-// Routes Import
 const authRoutes = require('./routes/auth.routes')
 const categoryRoutes = require('./routes/categories.routes')
 const taskRoutes = require('./routes/tasks.routes')
@@ -16,7 +14,6 @@ const notificationRoutes = require('./routes/notifications.routes')
 
 
 
-// Middleware
 app.use(
     cors({
         origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -27,8 +24,6 @@ app.use(morgan('dev'))
 
 
 
-// Routes
-// test route: shows the API is running
 app.get('/', (req, res) => {
     res.json({ message: "Fazaa API is running" })
 })
@@ -41,7 +36,6 @@ app.use('/users', userRoutes)
 app.use('/notifications', notificationRoutes)
 
 
-// connect to database and listen on Port 3000
 async function startServer() {
     const PORT = process.env.PORT || 3000;
     await connectToDB();
