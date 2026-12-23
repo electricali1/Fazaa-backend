@@ -52,6 +52,12 @@ const taskSchema = new mongoose.Schema(
 
     // where and when
     area: String,
+    // optional Google Maps link that shows where the task is
+    locationLink: {
+      type: String,
+      trim: true,
+      match: [/^https:\/\/(www\.)?(google\.com\/maps|maps\.google\.com|maps\.app\.goo\.gl|goo\.gl\/maps)/, "Location must be a Google Maps link"],
+    },
     scheduledFor: Date,
     deadline: Date,
 
