@@ -2,19 +2,16 @@ const mongoose = require("mongoose");
 
 const notificationSchema = new mongoose.Schema(
   {
-    // who receives the notification
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-    // the task it is about (optional)
     task: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Task",
     },
 
-    // what happened, and the text we show
     type: {
       type: String,
       enum: [
@@ -30,7 +27,6 @@ const notificationSchema = new mongoose.Schema(
       required: true,
     },
 
-    // false until the user opens it
     isRead: {
       type: Boolean,
       default: false,

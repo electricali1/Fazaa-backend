@@ -1,6 +1,5 @@
 const Category = require("../models/Category");
 
-// GET /categories: all categories, A to Z
 async function index(req, res) {
   try {
     const categories = await Category.find().sort({ name: 1 });

@@ -1,13 +1,11 @@
 const mongoose = require("mongoose");
 
-// returns true when this user is a company (used for "required only if company")
 function isCompany() {
   return this.accountType === "company";
 }
 
 const userSchema = new mongoose.Schema(
   {
-    // login info
     username: {
       type: String,
       required: true,
@@ -22,13 +20,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
-    // hashed with bcrypt in the auth controller, never the plain password
     password: {
       type: String,
       required: true,
     },
 
-    // account type: a normal person or a company
     accountType: {
       type: String,
       enum: ["individual", "company"],
@@ -39,15 +35,12 @@ const userSchema = new mongoose.Schema(
       trim: true,
       required: isCompany,
     },
-    // CR = Commercial Registration number of the company
     crNumber: {
       type: String,
       trim: true,
       required: isCompany,
     },
 
-    // profile info
-    // Bahrain number: 8 digits, can start with +973
     whatsappNumber: {
       type: String,
       trim: true,
@@ -55,9 +48,8 @@ const userSchema = new mongoose.Schema(
     },
     bio: String,
     skills: [String],
-    area: String, // e.g. Manama, Riffa, Muharraq
+    area: String,
 
-    // rating, updated by the reviews controller
     ratingAvg: {
       type: Number,
       default: 0,
@@ -70,7 +62,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// never send the password back in JSON responses
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {
     delete returnedObject.password;
