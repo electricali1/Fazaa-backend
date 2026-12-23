@@ -4,8 +4,8 @@ Fazaa is a website where people in Bahrain post small tasks they need help with,
 
 This repo is the **Express + MongoDB API**. The React app is in [fazaa-frontend](https://github.com/electricali1/fazaa-frontend).
 
-**Live API:** _add the Render link here_
-**Live site:** _add the Netlify link here_
+**Live API:** https://fazaa-backend-sqr9.onrender.com
+**Live site:** https://fazaa-bh.netlify.app
 
 ## Tech used
 
